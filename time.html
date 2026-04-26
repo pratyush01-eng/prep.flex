@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAANG Prep Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #18181f;
+    --border: #2a2a35;
+    --border2: #3a3a48;
+    --text: #f0f0f5;
+    --text2: #8888a0;
+    --text3: #555568;
+    --dsa: #7c6fef;
+    --dsa-dim: #2a2560;
+    --dsa-glow: rgba(124,111,239,0.15);
+    --dev: #2dd4a0;
+    --dev-dim: #0d3d2e;
+    --dev-glow: rgba(45,212,160,0.15);
+    --career: #f59e4a;
+    --career-dim: #3d2800;
+    --career-glow: rgba(245,158,74,0.15);
+    --college: #888;
+    --college-dim: #222;
+    --accent: #7c6fef;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* Header */
+  .header {
+    padding: 2rem 2rem 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .header-left h1 {
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--text);
+  }
+  .header-left h1 span { color: var(--dsa); }
+  .header-left p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text3);
+    margin-top: 6px;
+    letter-spacing: 0.05em;
+  }
+  .overall-progress {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    min-width: 160px;
+  }
+  .overall-progress .pct {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--dsa);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .overall-progress .pct-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text3);
+    letter-spacing: 0.06em;
+  }
+  .overall-bar {
+    width: 160px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .overall-bar-fill {
+    height: 100%;
+    background: var(--dsa);
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* Sem tabs */
+  .sem-tabs {
+    display: flex;
+    gap: 0;
+    padding: 0 2rem;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sem-tabs::-webkit-scrollbar { display: none; }
+  .sem-tab {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 14px 20px;
+    border: none;
+    background: transparent;
+    color: var(--text3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+  }
+  .sem-tab:hover { color: var(--text2); }
+  .sem-tab.active { color: var(--dsa); border-bottom-color: var(--dsa); }
+
+  /* Main layout */
+  .main { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 130px); }
+
+  /* Sidebar */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .sidebar-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .sidebar-stat .s-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--text3);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .sidebar-stat .s-val {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .sidebar-stat .s-sub {
+    font-size: 0.72rem;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  .sem-progress-block { margin-top: 0.5rem; }
+  .spb-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text3);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .spb-bar-row { display: flex; flex-direction: column; gap: 8px; }
+  .bar-item { display: flex; flex-direction: column; gap: 4px; }
+  .bar-item-top { display: flex; justify-content: space-between; align-items: center; }
+  .bar-item-name { font-size: 0.72rem; color: var(--text2); }
+  .bar-item-count { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--text3); }
+  .mini-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .mini-bar-fill { height: 100%; border-radius: 2px; transition: width 0.4s; }
+
+  .tip-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--dsa);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-size: 0.78rem;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-top: auto;
+  }
+  .tip-block .tip-head {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--dsa);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  /* Task list */
+  .task-area { padding: 1.5rem; overflow-y: auto; }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1rem;
+    margin-top: 1.5rem;
+  }
+  .section-head:first-child { margin-top: 0; }
+  .section-head-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .section-head-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .task-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+    background: var(--surface);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .task-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+  .task-card.type-dsa::before { background: var(--dsa); }
+  .task-card.type-dev::before { background: var(--dev); }
+  .task-card.type-career::before { background: var(--career); }
+  .task-card.type-college::before { background: var(--college); }
+
+  .task-card:hover { border-color: var(--border2); background: var(--surface2); }
+  .task-card.done { opacity: 0.5; }
+  .task-card.done .task-title { text-decoration: line-through; color: var(--text3); }
+
+  .checkbox {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    border: 1.5px solid var(--border2);
+    background: transparent;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .task-card.type-dsa .checkbox { border-color: var(--dsa-dim); }
+  .task-card.type-dev .checkbox { border-color: var(--dev-dim); }
+  .task-card.type-career .checkbox { border-color: var(--career-dim); }
+  .task-card.done.type-dsa .checkbox { background: var(--dsa); border-color: var(--dsa); }
+  .task-card.done.type-dev .checkbox { background: var(--dev); border-color: var(--dev); }
+  .task-card.done.type-career .checkbox { background: var(--career); border-color: var(--career); }
+  .task-card.done.type-college .checkbox { background: var(--college); border-color: var(--college); }
+  .checkmark {
+    display: none;
+    width: 10px;
+    height: 7px;
+    border-left: 2px solid #0a0a0f;
+    border-bottom: 2px solid #0a0a0f;
+    transform: rotate(-45deg) translate(1px, -1px);
+  }
+  .task-card.done .checkmark { display: block; }
+
+  .task-body { flex: 1; }
+  .task-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px; }
+  .task-title { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+  .type-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .badge-dsa { background: var(--dsa-dim); color: var(--dsa); }
+  .badge-dev { background: var(--dev-dim); color: var(--dev); }
+  .badge-career { background: var(--career-dim); color: var(--career); }
+  .badge-college { background: var(--college-dim); color: var(--college); }
+  .task-desc { font-size: 0.78rem; color: var(--text2); line-height: 1.5; }
+
+  /* Today banner */
+  .today-banner {
+    background: linear-gradient(135deg, var(--dsa-dim), var(--dsa-glow));
+    border: 1px solid var(--dsa);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .today-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--dsa);
+    flex-shrink: 0;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+  .today-text { font-size: 0.78rem; color: var(--text2); }
+  .today-text strong { color: var(--dsa); font-weight: 600; }
+
+  .reset-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--text3);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+    margin-top: 1rem;
+    width: 100%;
+  }
+  .reset-btn:hover { border-color: var(--border2); color: var(--text2); }
+
+  @media (max-width: 700px) {
+    .main { grid-template-columns: 1fr; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    .header { padding: 1.25rem 1rem 0.75rem; }
+    .sem-tabs { padding: 0 1rem; }
+    .task-area { padding: 1rem; }
+    .sidebar { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>FAANG <span>Prep</span> Tracker</h1>
+    <p id="today-date">Loading...</p>
+  </div>
+  <div class="overall-progress">
+    <div class="pct" id="overall-pct">0%</div>
+    <div class="pct-label">Overall Progress</div>
+    <div class="overall-bar"><div class="overall-bar-fill" id="overall-bar" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="sem-tabs" id="sem-tabs"></div>
+
+<div class="main">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="task-area" id="task-area"></div>
+</div>
+
+<script>
+const SEMS = {
+  2: {
+    label: "Sem 2 — Now",
+    tip: "Start both together from week 1. Don't wait to finish DSA before touching development.",
+    stats: [
+      { label: "DSA days/week", val: "3–4", sub: "1–1.5 hrs each" },
+      { label: "Dev days/week", val: "2–3", sub: "React learning" },
+      { label: "Duration", val: "~5 mo", sub: "Sem 2 span" },
+    ],
+    sections: [
+      {
+        title: "DSA — Phase 1 & 2",
+        tasks: [
+          { id: "s2_d1", type: "dsa", title: "Java fundamentals", desc: "Primitives, loops, methods, OOP basics, Big-O intro" },
+          { id: "s2_d2", type: "dsa", title: "Arrays I — basics", desc: "Traversal, prefix sums, insertion, deletion" },
+          { id: "s2_d3", type: "dsa", title: "Arrays II — patterns", desc: "Two-pointer, sliding window pattern" },
+          { id: "s2_d4", type: "dsa", title: "Arrays III — problems", desc: "Kadane's algo, buy/sell stock, trapping rain water" },
+          { id: "s2_d5", type: "dsa", title: "2D Arrays", desc: "Matrix traversal, spiral order, rotate 90°" },
+          { id: "s2_d6", type: "dsa", title: "Sorting I", desc: "Bubble, selection, insertion sort from scratch" },
+          { id: "s2_d7", type: "dsa", title: "Sorting II — divide & conquer", desc: "Merge sort, quick sort" },
+          { id: "s2_d8", type: "dsa", title: "Strings I", desc: "StringBuilder, palindrome, anagram, reverse words" },
+          { id: "s2_d9", type: "dsa", title: "Strings II — sliding window", desc: "Longest substring without repeats" },
+          { id: "s2_d10", type: "dsa", title: "HashMap & HashSet", desc: "Java HashMap internals, frequency maps, grouping anagrams" },
+          { id: "s2_d11", type: "dsa", title: "Hashing problems", desc: "Top K frequent, isomorphic strings, subarray sum equals K" },
+          { id: "s2_d12", type: "dsa", title: "Linked List I", desc: "Node class, insert, delete, reverse iteratively" },
+          { id: "s2_d13", type: "dsa", title: "Linked List II", desc: "Floyd's cycle, find middle, merge two sorted" },
+          { id: "s2_d14", type: "dsa", title: "Stack basics", desc: "Java ArrayDeque, valid parentheses, min-stack" },
+          { id: "s2_d15", type: "dsa", title: "Queue & Deque", desc: "Circular queue, sliding window maximum" },
+        ]
+      },
+      {
+        title: "Development — React Fundamentals",
+        tasks: [
+          { id: "s2_v1", type: "dev", title: "HTML/CSS review", desc: "Flexbox, Grid, responsive design — you know this, just polish" },
+          { id: "s2_v2", type: "dev", title: "JavaScript deep dive", desc: "ES6+: arrow functions, destructuring, promises, async/await" },
+          { id: "s2_v3", type: "dev", title: "React setup + components", desc: "Vite setup, JSX, props, functional components" },
+          { id: "s2_v4", type: "dev", title: "React state & hooks", desc: "useState, useEffect, conditional rendering" },
+          { id: "s2_v5", type: "dev", title: "React routing", desc: "React Router v6, pages, navigation" },
+          { id: "s2_v6", type: "dev", title: "Build portfolio site", desc: "React portfolio with projects section, dark theme, deployed on Vercel" },
+        ]
+      },
+      {
+        title: "College",
+        tasks: [
+          { id: "s2_c1", type: "college", title: "Maintain 7+ CGPA", desc: "FAANG has CGPA filters — don't let studies slip" },
+          { id: "s2_c2", type: "college", title: "Join coding club / tech society", desc: "Network early, find like-minded peers" },
+        ]
+      }
+    ]
+  },
+  3: {
+    label: "Sem 3",
+    tip: "Dev picks up this semester. Start Node.js alongside finishing DSA trees & graphs.",
+    stats: [
+      { label: "DSA days/week", val: "3", sub: "Trees & Graphs" },
+      { label: "Dev days/week", val: "3", sub: "Node.js + MongoDB" },
+      { label: "Goal", val: "Internship", sub: "Apply by end of sem" },
+    ],
+    sections: [
+      {
+        title: "DSA — Phase 3, 4 & 5",
+        tasks: [
+          { id: "s3_d1", type: "dsa", title: "Recursion I", desc: "Call stack model, factorial, Fibonacci, power(x,n)" },
+          { id: "s3_d2", type: "dsa", title: "Recursion II", desc: "Subsets, permutations — recursion tree visualization" },
+          { id: "s3_d3", type: "dsa", title: "Backtracking I", desc: "Combination sum, letter combinations of phone number" },
+          { id: "s3_d4", type: "dsa", title: "Backtracking II", desc: "N-Queens, word search, Sudoku solver" },
+          { id: "s3_d5", type: "dsa", title: "Binary Tree basics", desc: "Node class, DFS: inorder / preorder / postorder" },
+          { id: "s3_d6", type: "dsa", title: "BFS on trees", desc: "Level order, zigzag, right side view" },
+          { id: "s3_d7", type: "dsa", title: "BST", desc: "Insert, delete, search, validate BST, kth smallest" },
+          { id: "s3_d8", type: "dsa", title: "Tree problems I", desc: "Max depth, diameter, LCA, path sum" },
+          { id: "s3_d9", type: "dsa", title: "Tree problems II", desc: "Serialize/deserialize, flatten to linked list" },
+          { id: "s3_d10", type: "dsa", title: "Tries", desc: "TrieNode, insert, search, startsWith, Word Search II" },
+          { id: "s3_d11", type: "dsa", title: "Graph representation", desc: "Adjacency list/matrix in Java, directed vs undirected" },
+          { id: "s3_d12", type: "dsa", title: "BFS on graphs", desc: "Shortest path, word ladder, 0-1 matrix" },
+          { id: "s3_d13", type: "dsa", title: "DFS on graphs", desc: "Number of islands, connected components, cycle detection" },
+          { id: "s3_d14", type: "dsa", title: "Topological sort", desc: "Kahn's algorithm, course schedule I & II" },
+          { id: "s3_d15", type: "dsa", title: "Union-Find (DSU)", desc: "Path compression + rank, redundant connection" },
+          { id: "s3_d16", type: "dsa", title: "Dijkstra's algorithm", desc: "PriorityQueue implementation, Network Delay Time" },
+        ]
+      },
+      {
+        title: "Development — Full Stack",
+        tasks: [
+          { id: "s3_v1", type: "dev", title: "Node.js + Express basics", desc: "REST API setup, routes, middleware, error handling" },
+          { id: "s3_v2", type: "dev", title: "MongoDB + Mongoose", desc: "Schema design, CRUD operations, connecting to Express" },
+          { id: "s3_v3", type: "dev", title: "JWT Auth", desc: "User registration, login, protected routes with JWT" },
+          { id: "s3_v4", type: "dev", title: "Connect React to backend", desc: "Axios/fetch, CORS, full stack data flow" },
+          { id: "s3_v5", type: "dev", title: "Build Project 1", desc: "Full stack app: URL shortener, expense tracker, or chat app" },
+          { id: "s3_v6", type: "dev", title: "Deploy Project 1", desc: "Frontend on Vercel, backend on Render, DB on MongoDB Atlas" },
+        ]
+      },
+      {
+        title: "Career",
+        tasks: [
+          { id: "s3_j1", type: "career", title: "Polish GitHub profile", desc: "Pinned repos, good READMEs, contribution graph active" },
+          { id: "s3_j2", type: "career", title: "Apply for summer internships", desc: "Target startups and mid-size product companies" },
+          { id: "s3_j3", type: "career", title: "Attend hackathons", desc: "Great for resume, networking, and learning fast under pressure" },
+        ]
+      }
+    ]
+  },
+  4: {
+    label: "Sem 4",
+    tip: "DSA is mostly done — shift focus to project depth and advanced dev. Quality over quantity.",
+    stats: [
+      { label: "DSA days/week", val: "2–3", sub: "DP + revision" },
+      { label: "Dev days/week", val: "3–4", sub: "Advanced stack" },
+      { label: "Goal", val: "Project 2", sub: "Impressive build" },
+    ],
+    sections: [
+      {
+        title: "DSA — Phase 6 (DP) + Revision",
+        tasks: [
+          { id: "s4_d1", type: "dsa", title: "Binary Search I", desc: "Classic template, search rotated array, find minimum" },
+          { id: "s4_d2", type: "dsa", title: "Binary Search II — hard", desc: "Search 2D matrix, koko eating bananas, capacity ships" },
+          { id: "s4_d3", type: "dsa", title: "Heaps I", desc: "Java PriorityQueue, min/max heap, top-K problems" },
+          { id: "s4_d4", type: "dsa", title: "Heaps II", desc: "Merge K sorted lists, task scheduler, find median from stream" },
+          { id: "s4_d5", type: "dsa", title: "Greedy I", desc: "Activity selection, jump game, interval scheduling" },
+          { id: "s4_d6", type: "dsa", title: "Greedy II", desc: "Gas station, meeting rooms, minimum arrows to burst balloons" },
+          { id: "s4_d7", type: "dsa", title: "DP I — basics", desc: "Memoization vs tabulation, climbing stairs, coin change" },
+          { id: "s4_d8", type: "dsa", title: "DP II — 1D patterns", desc: "House robber, min cost climbing stairs, decode ways" },
+          { id: "s4_d9", type: "dsa", title: "DP III — 2D", desc: "Unique paths, minimum path sum, edit distance" },
+          { id: "s4_d10", type: "dsa", title: "DP — Subsequences", desc: "LCS, longest increasing subsequence (LIS)" },
+          { id: "s4_d11", type: "dsa", title: "DP — Knapsack", desc: "0/1 knapsack, subset sum, partition equal subset" },
+          { id: "s4_d12", type: "dsa", title: "DP — Intervals", desc: "Burst balloons, palindromic substrings" },
+          { id: "s4_d13", type: "dsa", title: "Full DSA revision", desc: "Redo 2 medium problems from each topic area" },
+        ]
+      },
+      {
+        title: "Development — Advanced Stack",
+        tasks: [
+          { id: "s4_v1", type: "dev", title: "PostgreSQL", desc: "Relational DB, SQL queries, joins, indexing vs MongoDB" },
+          { id: "s4_v2", type: "dev", title: "Redis basics", desc: "Caching, session management, rate limiting — FAANG loves this" },
+          { id: "s4_v3", type: "dev", title: "Docker", desc: "Containerize your apps, docker-compose for full stack" },
+          { id: "s4_v4", type: "dev", title: "WebSockets", desc: "Real-time communication with Socket.io" },
+          { id: "s4_v5", type: "dev", title: "Build Project 2 — impressive", desc: "Real-time collab tool, distributed task queue, or system-design-aware app" },
+          { id: "s4_v6", type: "dev", title: "Open source contribution", desc: "Find a repo on GitHub, fix bugs, open a PR — even 1–2 merged PRs counts" },
+        ]
+      },
+      {
+        title: "Career",
+        tasks: [
+          { id: "s4_j1", type: "career", title: "Apply for winter internships", desc: "Target funded startups and product companies" },
+          { id: "s4_j2", type: "career", title: "Build LinkedIn presence", desc: "Connect with seniors at target companies, share your projects" },
+        ]
+      }
+    ]
+  },
+  5: {
+    label: "Sem 5",
+    tip: "Interview prep semester. DSA practice + system design + mock interviews — treat it seriously.",
+    stats: [
+      { label: "LeetCode/week", val: "4–5", sub: "Timed sessions" },
+      { label: "System design", val: "2×/week", sub: "HLD practice" },
+      { label: "Mocks done", val: "10+", sub: "Before placements" },
+    ],
+    sections: [
+      {
+        title: "DSA — LeetCode Grind",
+        tasks: [
+          { id: "s5_d1", type: "dsa", title: "100 medium problems solved", desc: "Track by pattern: arrays, trees, graphs, DP, etc." },
+          { id: "s5_d2", type: "dsa", title: "30 hard problems solved", desc: "At least 5 from DP, 5 from graphs, rest mixed" },
+          { id: "s5_d3", type: "dsa", title: "Company-tagged problems", desc: "LeetCode company filter — solve top 30 for each target company" },
+          { id: "s5_d4", type: "dsa", title: "Timed sessions weekly", desc: "2 problems in 60 min — simulate real interview conditions" },
+          { id: "s5_d5", type: "dsa", title: "Blind 75 list completed", desc: "The classic 75 must-know problems — all solved and understood" },
+        ]
+      },
+      {
+        title: "System Design",
+        tasks: [
+          { id: "s5_s1", type: "dev", title: "Learn HLD fundamentals", desc: "Load balancers, SQL vs NoSQL, CAP theorem, consistent hashing" },
+          { id: "s5_s2", type: "dev", title: "Caching & CDN", desc: "Redis, cache invalidation, CDN use cases" },
+          { id: "s5_s3", type: "dev", title: "Message queues", desc: "Kafka, RabbitMQ basics, async processing patterns" },
+          { id: "s5_s4", type: "dev", title: "Design Twitter/X", desc: "Feed, follow system, fanout on write vs read" },
+          { id: "s5_s5", type: "dev", title: "Design Uber", desc: "Location matching, surge pricing, driver allocation" },
+          { id: "s5_s6", type: "dev", title: "Design WhatsApp", desc: "Message delivery, read receipts, group chats, media storage" },
+          { id: "s5_s7", type: "dev", title: "Design URL shortener", desc: "Hash function, redirect, analytics, rate limiting" },
+        ]
+      },
+      {
+        title: "Career",
+        tasks: [
+          { id: "s5_j1", type: "career", title: "Resume polished", desc: "1 page, strong action verbs, metrics on every bullet, ATS-friendly" },
+          { id: "s5_j2", type: "career", title: "10+ mock interviews done", desc: "Pramp, Interviewing.io, or with friends — do real timed mocks" },
+          { id: "s5_j3", type: "career", title: "2 projects live & deployed", desc: "Clean code, good README, live demo links — ready to show in interviews" },
+          { id: "s5_j4", type: "career", title: "Get referrals", desc: "Message seniors on LinkedIn at Google, Amazon, Flipkart, etc." },
+        ]
+      }
+    ]
+  },
+  6: {
+    label: "Sem 6 — Placement",
+    tip: "Placement semester. Keep solving daily, apply everywhere, follow up on referrals. Consistency beats cramming.",
+    stats: [
+      { label: "LeetCode/day", val: "1–2", sub: "Non-negotiable" },
+      { label: "Applications", val: "Daily", sub: "Cast wide net" },
+      { label: "Goal", val: "Offer", sub: "FAANG / product" },
+    ],
+    sections: [
+      {
+        title: "DSA — Stay Sharp",
+        tasks: [
+          { id: "s6_d1", type: "dsa", title: "250+ total problems solved", desc: "This is the minimum for FAANG-level confidence" },
+          { id: "s6_d2", type: "dsa", title: "Daily LeetCode — no breaks", desc: "Even 1 problem/day during busy weeks — don't lose the streak" },
+          { id: "s6_d3", type: "dsa", title: "Re-solve weak patterns", desc: "Identify your 3 weakest areas and grind 5 problems each" },
+          { id: "s6_d4", type: "dsa", title: "Final mock interview", desc: "3 problems, 90 min, no hints — full simulation" },
+        ]
+      },
+      {
+        title: "Interview Prep",
+        tasks: [
+          { id: "s6_p1", type: "dev", title: "System design revision", desc: "Revisit all designs, practice explaining end-to-end in 30 min" },
+          { id: "s6_p2", type: "dev", title: "Project walkthroughs ready", desc: "Practice explaining every technical decision in your projects" },
+          { id: "s6_p3", type: "dev", title: "Behavioural stories prepared", desc: "STAR format: leadership, conflict, failure, achievement — 5 stories minimum" },
+        ]
+      },
+      {
+        title: "Career — Apply & Close",
+        tasks: [
+          { id: "s6_j1", type: "career", title: "Apply to FAANG", desc: "Google, Amazon, Meta, Microsoft, Apple — apply via referrals if possible" },
+          { id: "s6_j2", type: "career", title: "Apply to unicorn startups", desc: "Swiggy, Zepto, Razorpay, CRED, Meesho, Groww — strong eng culture" },
+          { id: "s6_j3", type: "career", title: "Apply to MNCs", desc: "Adobe, Salesforce, Oracle, SAP, Atlassian, Uber India" },
+          { id: "s6_j4", type: "career", title: "Follow up on referrals", desc: "Don't just apply — message the referrer, track application status" },
+          { id: "s6_j5", type: "career", title: "Negotiate offer", desc: "Don't accept the first number. Research market rates, negotiate base + bonus" },
+          { id: "s6_c1", type: "college", title: "Maintain CGPA till end", desc: "Some companies verify CGPA post-offer — don't slip in final sem" },
+        ]
+      }
+    ]
+  }
+};
+
+const STORAGE_KEY = 'faang_tracker_v1';
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+let activeSem = 2;
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function toggleTask(id) {
+  state[id] = !state[id];
+  saveState();
+  renderAll();
+}
+
+function getSemStats(semKey) {
+  const sem = SEMS[semKey];
+  let total = 0, done = 0;
+  sem.sections.forEach(s => s.tasks.forEach(t => {
+    total++;
+    if (state[t.id]) done++;
+  }));
+  return { total, done };
+}
+
+function getAllStats() {
+  let total = 0, done = 0;
+  Object.keys(SEMS).forEach(k => {
+    const s = getSemStats(parseInt(k));
+    total += s.total;
+    done += s.done;
+  });
+  return { total, done };
+}
+
+function renderTabs() {
+  const container = document.getElementById('sem-tabs');
+  container.innerHTML = Object.keys(SEMS).map(k => {
+    const s = getSemStats(parseInt(k));
+    const pct = s.total ? Math.round(s.done / s.total * 100) : 0;
+    return `<button class="sem-tab ${parseInt(k) === activeSem ? 'active' : ''}" onclick="switchSem(${k})">
+      ${SEMS[k].label} <span style="opacity:0.5;font-size:0.6rem;margin-left:4px">${pct}%</span>
+    </button>`;
+  }).join('');
+}
+
+function renderSidebar() {
+  const sem = SEMS[activeSem];
+  const { total, done } = getSemStats(activeSem);
+  const all = getAllStats();
+
+  let html = '';
+  sem.stats.forEach(s => {
+    html += `<div class="sidebar-stat">
+      <div class="s-label">${s.label}</div>
+      <div class="s-val" style="color:var(--dsa)">${s.val}</div>
+      <div class="s-sub">${s.sub}</div>
+    </div>`;
+  });
+
+  // Section breakdown bars
+  html += `<div class="sem-progress-block">
+    <div class="spb-label">This semester</div>
+    <div class="spb-bar-row">`;
+  const typeColors = { dsa: 'var(--dsa)', dev: 'var(--dev)', career: 'var(--career)', college: 'var(--college)' };
+  sem.sections.forEach(sec => {
+    const secTotal = sec.tasks.length;
+    const secDone = sec.tasks.filter(t => state[t.id]).length;
+    const type = sec.tasks[0]?.type || 'dsa';
+    const pct = secTotal ? Math.round(secDone / secTotal * 100) : 0;
+    html += `<div class="bar-item">
+      <div class="bar-item-top">
+        <span class="bar-item-name">${sec.title.split('—')[0].trim()}</span>
+        <span class="bar-item-count">${secDone}/${secTotal}</span>
+      </div>
+      <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%;background:${typeColors[type]}"></div></div>
+    </div>`;
+  });
+  html += `</div></div>`;
+
+  html += `<div class="tip-block"><div class="tip-head">Tip for this sem</div>${sem.tip}</div>`;
+  html += `<button class="reset-btn" onclick="resetSem()">Reset this semester</button>`;
+
+  document.getElementById('sidebar').innerHTML = html;
+}
+
+function renderTasks() {
+  const sem = SEMS[activeSem];
+  const { total, done } = getSemStats(activeSem);
+
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const remaining = total - done;
+
+  let html = `<div class="today-banner">
+    <div class="today-dot"></div>
+    <div class="today-text"><strong>${dateStr}</strong> — ${remaining > 0 ? `${remaining} task${remaining > 1 ? 's' : ''} remaining in this semester` : 'All tasks done this semester!'}</div>
+  </div>`;
+
+  sem.sections.forEach(sec => {
+    html += `<div class="section-head">
+      <div class="section-head-line"></div>
+      <div class="section-head-label">${sec.title}</div>
+      <div class="section-head-line"></div>
+    </div>`;
+    sec.tasks.forEach(task => {
+      const isDone = !!state[task.id];
+      const badgeClass = `badge-${task.type}`;
+      html += `<div class="task-card type-${task.type} ${isDone ? 'done' : ''}" onclick="toggleTask('${task.id}')">
+        <div class="checkbox"><div class="checkmark"></div></div>
+        <div class="task-body">
+          <div class="task-top">
+            <span class="task-title">${task.title}</span>
+            <span class="type-badge ${badgeClass}">${task.type}</span>
+          </div>
+          <div class="task-desc">${task.desc}</div>
+        </div>
+      </div>`;
+    });
+  });
+
+  document.getElementById('task-area').innerHTML = html;
+}
+
+function renderOverall() {
+  const { total, done } = getAllStats();
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('overall-pct').textContent = pct + '%';
+  document.getElementById('overall-bar').style.width = pct + '%';
+
+  const now = new Date();
+  document.getElementById('today-date').textContent =
+    now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase();
+}
+
+function renderAll() {
+  renderOverall();
+  renderTabs();
+  renderSidebar();
+  renderTasks();
+}
+
+function switchSem(sem) {
+  activeSem = sem;
+  renderAll();
+  window.scrollTo(0, 0);
+}
+
+function resetSem() {
+  if (!confirm('Reset all checkboxes for this semester?')) return;
+  const sem = SEMS[activeSem];
+  sem.sections.forEach(s => s.tasks.forEach(t => { delete state[t.id]; }));
+  saveState();
+  renderAll();
+}
+
+renderAll();
+</script>
+</body>
+</html>
